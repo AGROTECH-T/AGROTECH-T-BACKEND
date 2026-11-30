@@ -4,6 +4,8 @@
 """
 from django.db import models
 
+from apps.accounts.validators import EMAIL_MAX
+
 
 class User(models.Model):
     """Representa una cuenta identificada por documento."""
@@ -12,7 +14,7 @@ class User(models.Model):
     last_name = models.CharField(max_length=40)
     identification = models.CharField(max_length=15, unique=True)
     phone = models.CharField(max_length=15, blank=True)
-    correo = models.EmailField(max_length=254, blank=True)
+    correo = models.EmailField(max_length=EMAIL_MAX, blank=True)
     password_hash = models.CharField(max_length=255)
     is_active = models.BooleanField(default=True)
     is_superadmin = models.BooleanField(default=False)

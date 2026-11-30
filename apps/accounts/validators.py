@@ -7,6 +7,7 @@ import re
 from rest_framework import serializers
 
 TEXT_MAX = 25
+EMAIL_MAX = 225
 ID_PATTERN = re.compile(r"^\d{5,15}$")
 PHONE_PATTERN = re.compile(r"^\d{7,15}$")
 WEAK_CREDENTIAL_ERROR = (

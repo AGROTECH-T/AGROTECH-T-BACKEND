@@ -7,6 +7,7 @@ Contexto: una cuenta puede pertenecer a varias fincas con un rol distinto.
 from django.db import models
 
 from apps.accounts.models import User
+from apps.accounts.validators import EMAIL_MAX
 
 
 class FarmRole(models.TextChoices):
@@ -107,8 +108,8 @@ class FarmInvitation(models.Model):
     """Invitación de un solo uso para incorporar un correo a una finca."""
 
     farm = models.ForeignKey(Farm, on_delete=models.CASCADE, related_name="invitations")
-    email = models.EmailField(max_length=254)
-    pending_email = models.EmailField(max_length=254, blank=True, null=True)
+    email = models.EmailField(max_length=EMAIL_MAX)
+    pending_email = models.EmailField(max_length=EMAIL_MAX, blank=True, null=True)
     role = models.CharField(max_length=20, choices=FarmRole.choices)
     status = models.CharField(
         max_length=20,

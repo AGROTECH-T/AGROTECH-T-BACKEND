@@ -6,6 +6,7 @@
 from rest_framework import serializers
 
 from apps.accounts.validators import (
+    EMAIL_MAX,
     normalize_identification,
     normalize_name,
     normalize_phone,
@@ -20,7 +21,12 @@ class RegisterSerializer(serializers.Serializer):
     last_name = serializers.CharField(max_length=25)
     identification = serializers.CharField(max_length=30)
     phone = serializers.CharField(max_length=30)
-    correo = serializers.EmailField(max_length=25)
+    correo = serializers.EmailField(
+        max_length=EMAIL_MAX,
+        error_messages={
+            "max_length": f"el correo no puede superar {EMAIL_MAX} caracteres",
+        },
+    )
     password = serializers.CharField(write_only=True, trim_whitespace=False, max_length=25)
 
     def validate(self, attrs: dict) -> dict:
@@ -54,9 +60,9 @@ class ProfileUpdateSerializer(serializers.Serializer):
         if "correo" in attrs:
             correo = attrs["correo"].strip().lower()
             actual = str(self.context.get("current_correo") or "").strip().lower()
-            if correo != actual and len(correo) > 25:
+            if correo != actual and len(correo) > EMAIL_MAX:
                 raise serializers.ValidationError(
-                    {"correo": "el correo no puede superar 25 caracteres"}
+                    {"correo": f"el correo no puede superar {EMAIL_MAX} caracteres"}
                 )
             attrs["correo"] = correo
         if "phone" in attrs:
@@ -180,7 +186,12 @@ class CrearAdministradorSerializer(serializers.Serializer):
     first_name = serializers.CharField(max_length=25)
     last_name = serializers.CharField(max_length=25)
     identification = serializers.CharField(max_length=30)
-    correo = serializers.EmailField(max_length=25)
+    correo = serializers.EmailField(
+        max_length=EMAIL_MAX,
+        error_messages={
+            "max_length": f"el correo no puede superar {EMAIL_MAX} caracteres",
+        },
+    )
     phone = serializers.CharField(max_length=30, required=False, allow_blank=True)
     password = serializers.CharField(write_only=True, trim_whitespace=False, max_length=25)
 

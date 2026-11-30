@@ -6,6 +6,7 @@ Contexto: el rol se expone con su valor interno del catálogo FarmRole.
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
+from apps.accounts.validators import EMAIL_MAX
 from apps.farms.capabilities import farm_capabilities
 from apps.farms.models import FarmRole
 from apps.trazabilidad.services import AUDIT_REASON_MAX_LENGTH, REASON_TOO_LONG
@@ -158,7 +159,12 @@ class MemberPageSerializer(serializers.Serializer):
 class InvitationCreateSerializer(serializers.Serializer):
     """Valida el correo y el rol al crear una invitación."""
 
-    email = serializers.EmailField()
+    email = serializers.EmailField(
+        max_length=EMAIL_MAX,
+        error_messages={
+            "max_length": f"el correo no puede superar {EMAIL_MAX} caracteres",
+        },
+    )
     role = serializers.ChoiceField(choices=FarmRole.choices)
 
     def to_internal_value(self, data):
@@ -174,8 +180,10 @@ class InvitationCreateSerializer(serializers.Serializer):
     def validate_email(self, value: str) -> str:
         """Normaliza el correo del destinatario."""
         correo = value.strip().lower()
-        if len(correo) > 25:
-            raise serializers.ValidationError("el correo no puede superar 25 caracteres")
+        if len(correo) > EMAIL_MAX:
+            raise serializers.ValidationError(
+                f"el correo no puede superar {EMAIL_MAX} caracteres"
+            )
         return correo
 
 
