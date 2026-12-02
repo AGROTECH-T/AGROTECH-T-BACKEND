@@ -5,6 +5,9 @@ Contexto: el primer enlace tras el reposo responde con el código 2013.
 @author Cristian Deysdayr Jimenez
 """
 
+import threading
+import time
+
 import pymysql
 import pytest
 
@@ -34,3 +37,25 @@ def test_access_denied_is_not_retried():
 
     with pytest.raises(pymysql.err.OperationalError):
         open_mariadb(connect)
+
+
+def test_only_one_handshake_runs_at_a_time():
+    """Dos aperturas no entran juntas: el aluvión es lo que corta MariaDB."""
+    state = {"open": 0, "max": 0}
+    guard = threading.Lock()
+
+    def connect():
+        with guard:
+            state["open"] += 1
+            state["max"] = max(state["max"], state["open"])
+        time.sleep(0.05)
+        with guard:
+            state["open"] -= 1
+        return "abierta"
+
+    threads = [threading.Thread(target=lambda: open_mariadb(connect)) for _ in range(2)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    assert state["max"] == 1
