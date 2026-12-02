@@ -29,6 +29,21 @@ def test_retries_a_lost_connection(monkeypatch):
     assert calls["n"] == 3
 
 
+def test_retries_when_the_driver_type_does_not_match(monkeypatch):
+    """Un corte con otro tipo de excepción también espera y reintenta."""
+    calls = {"n": 0}
+
+    def connect():
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise ConnectionResetError(104, "Connection reset by peer")
+        return "abierta"
+
+    monkeypatch.setattr("config.mysql_retry.time.sleep", lambda _seconds: None)
+    assert open_mariadb(connect) == "abierta"
+    assert calls["n"] == 2
+
+
 def test_access_denied_is_not_retried():
     """Una clave rechazada no espera los reintentos del despertar."""
 

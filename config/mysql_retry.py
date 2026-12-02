@@ -10,8 +10,6 @@ import threading
 import time
 from pathlib import Path
 
-import pymysql
-
 LOST_CONNECTION = {2006, 2013}
 ATTEMPTS = 6
 WAIT_SECONDS = (4, 4, 5, 5, 6)
@@ -34,6 +32,15 @@ def open_mariadb(connect):
         return _open_alone(connect)
 
 
+def _is_lost(exc: BaseException) -> bool:
+    """El servidor cortó el enlace, aunque el tipo no sea el de PyMySQL."""
+    code = exc.args[0] if exc.args else None
+    if code in LOST_CONNECTION or str(code) in {"2006", "2013", "2055"}:
+        return True
+    text = str(exc).lower()
+    return "lost connection" in text or "server has gone away" in text or "connection reset" in text
+
+
 def _open_alone(connect):
     """Reintenta el corte mientras ninguna otra apertura está en curso."""
     held = _lock_file()
@@ -41,9 +48,8 @@ def _open_alone(connect):
         for attempt in range(ATTEMPTS):
             try:
                 return connect()
-            except pymysql.err.OperationalError as exc:
-                code = exc.args[0] if exc.args else None
-                if code not in LOST_CONNECTION or attempt == ATTEMPTS - 1:
+            except Exception as exc:
+                if not _is_lost(exc) or attempt == ATTEMPTS - 1:
                     raise
                 time.sleep(WAIT_SECONDS[attempt])
         return None

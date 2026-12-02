@@ -93,8 +93,16 @@ class Command(BaseCommand):
                     raise
                 except Exception as exc:
                     logger.error("worker MQTT detenido en error operativo (%s)", type(exc).__name__)
+                    _drop_database_connection()
                     _idle(stopping, poll_seconds)
         self.stdout.write("Worker MQTT durable detenido.")
+
+
+def _drop_database_connection() -> None:
+    """Suelta el enlace muerto para que el siguiente ciclo abra uno nuevo."""
+    from django.db import connection
+
+    connection.close()
 
 
 def _idle(stopping: threading.Event, seconds: float) -> None:

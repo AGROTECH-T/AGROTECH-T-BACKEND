@@ -51,6 +51,8 @@ def test_without_url_keeps_mariadb(monkeypatch, tmp_path: Path):
     assert chosen["ENGINE"] == "config.mysql"
     assert chosen["OPTIONS"]["charset"] == "utf8mb4"
     assert chosen["OPTIONS"]["connect_timeout"] == 30
+    assert chosen["CONN_MAX_AGE"] == 60
+    assert chosen["CONN_HEALTH_CHECKS"] is True
 
 
 def _mariadb_env(monkeypatch):
